@@ -1,0 +1,14 @@
+// Plantilla del set de evaluación. Copia este fichero a fixtures/urls.jsonl y
+// mete ahí tus 30 URLs: esa carpeta está en .gitignore y no se sube nunca.
+//
+// Un fixture por línea. Campos:
+//   url       la URL del TikTok, corta o larga.            (obligatorio)
+//   expected  lo que debería salir; lo que no sepas, null. (obligatorio)
+//   text      la descripción pegada a mano. Opcional: sirve para medir la
+//             cadena sin depender de que TikTok conteste.
+//   note      para ti: qué prueba este caso.
+//   skip      true para dejarlo fuera de la cuenta sin borrarlo.
+//
+// Las líneas que empiezan por // y las vacías se ignoran.
+{"url": "https://vm.tiktok.com/EJEMPLO/", "text": "The most beautiful hotel in China #luxchongzuo", "expected": {"name": "LUX Chongzuo Resort", "cat": "hotel", "city": "Daxin, Chongzuo", "country": "China", "lat": 22.7062, "lng": 106.9139}, "note": "El caso de KICKOFF.md: se resuelve en la capa de hashtags, sin tocar el vídeo."}
+{"url": "https://vm.tiktok.com/OTRO/", "text": "No te pierdas estas actividades en China #chinatravel", "expected": {"name": null, "cat": "nature", "country": "China"}, "note": "Vídeo de varios sitios: debe situar sin inventarse un nombre."}
