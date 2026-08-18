@@ -96,3 +96,13 @@ def test_video_generico_situa_sin_nombrar() -> None:
     assert partial.name is None
     assert partial.country == "China"
     assert partial.cat == "nature"
+
+
+def test_url_sin_el_rastro_de_la_comparticion() -> None:
+    """`?_r=1&_t=…` cambia en cada compartición y rompería la deduplicación."""
+    dump = DUMP | {
+        "webpage_url": "https://www.tiktok.com/@murxldn/video/7659073867826220291?_r=1&_t=ZN-98xVCnAwCyk"
+    }
+    partial = CaptionResolver().resolve(FakeCtx(dump))  # type: ignore[arg-type]
+    assert partial is not None
+    assert partial.url == "https://www.tiktok.com/@murxldn/video/7659073867826220291"

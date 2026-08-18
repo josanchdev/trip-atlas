@@ -23,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Protocol, runtime_checkable
 
@@ -76,7 +77,7 @@ class Ctx:
         req = urllib.request.Request(url, headers=BROWSER_HEADERS, method="GET")
         try:
             with urllib.request.urlopen(req, timeout=NETWORK_TIMEOUT) as resp:
-                return resp.geturl()
+                return canonicalize(resp.geturl())
         except (urllib.error.URLError, OSError, ValueError) as exc:
             log.debug("no he podido resolver la URL corta %s: %s", url, exc)
             return url
@@ -143,6 +144,23 @@ class Ctx:
                 for key in ("description", "title", "fulltitle"):
                     self.contribute_text(info.get(key))
         return list(self._texts)
+
+
+def canonicalize(url: str) -> str:
+    """Quita de la URL lo que no identifica al vídeo.
+
+    Compartir un TikTok cuelga un rastro de la propia compartición:
+    `?_r=1&_t=ZN-98xVCnAwCyk`. Cambia cada vez que compartes el mismo vídeo, así
+    que dos fichas del mismo sitio no se reconocerían como duplicadas, y además
+    es un identificador de tu sesión que no pinta nada guardado.
+    """
+    try:
+        parts = urllib.parse.urlsplit(url)
+    except ValueError:
+        return url
+    if not parts.scheme or not parts.netloc:
+        return url
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path.rstrip("/"), "", ""))
 
 
 def _ytdlp_launcher() -> list[str] | None:

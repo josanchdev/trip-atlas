@@ -83,3 +83,26 @@ def test_cli_con_trace_enseña_de_dónde_sale_cada_campo() -> None:
     data = json.loads(result.stdout)
     assert data["provenance"]["name"]["source"] == "hashtag"
     assert data["resolvers_run"] == ["caption", "hashtag"]
+
+
+@pytest.mark.parametrize(
+    ("crudo", "limpio"),
+    [
+        (
+            "https://www.tiktok.com/@murxldn/video/7659073867826220291?_r=1&_t=ZN-98xVCnAwCyk",
+            "https://www.tiktok.com/@murxldn/video/7659073867826220291",
+        ),
+        # La misma URL compartida dos veces tiene que quedar igual.
+        (
+            "https://www.tiktok.com/@murxldn/video/7659073867826220291?_t=OTRO#frag",
+            "https://www.tiktok.com/@murxldn/video/7659073867826220291",
+        ),
+        ("https://vm.tiktok.com/ZN88TsHhc/", "https://vm.tiktok.com/ZN88TsHhc"),
+        # Lo que no es una URL se devuelve tal cual, sin reventar.
+        ("no soy una url", "no soy una url"),
+    ],
+)
+def test_canonicalize(crudo: str, limpio: str) -> None:
+    from extractor.resolvers.base import canonicalize
+
+    assert canonicalize(crudo) == limpio

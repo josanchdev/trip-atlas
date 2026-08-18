@@ -16,7 +16,7 @@ import re
 
 from ..lexicon import VENUE_WORDS, find_city, find_country, fold, guess_category
 from ..models import PartialPlace
-from .base import Ctx
+from .base import Ctx, canonicalize
 
 #: Lo que sale de la API es un hecho, no una estimación.
 METADATA_CONF = 0.95
@@ -84,7 +84,7 @@ class CaptionResolver:
         if info is not None:
             claim("author", _clean(info.get("uploader") or info.get("channel")), METADATA_CONF)
             claim("likes", _positive_int(info.get("like_count")), METADATA_CONF)
-            claim("url", info.get("webpage_url") or ctx.url, METADATA_CONF)
+            claim("url", canonicalize(info.get("webpage_url") or ctx.url), METADATA_CONF)
 
         if description:
             prose = _strip_noise(description)
