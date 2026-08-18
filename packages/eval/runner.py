@@ -1,6 +1,6 @@
 """El runner de evaluación: pasa la cadena por tus URLs y da el número.
 
-    atlas-eval
+    atlas-eval run
 
 El número que decide es el acierto de nombre. Si no pasa del 80% sobre las 30
 URLs reales, M0 no está superado y no se escribe nada de UI (CLAUDE.md §orden
@@ -13,6 +13,7 @@ Los fixtures no están en el repo. Copia `fixtures.example.jsonl` a
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -21,6 +22,7 @@ import typer
 from extractor import chain
 from extractor.models import Place
 from extractor.resolvers import Ctx
+from extractor.resolvers.base import canonicalize
 
 from .metrics import COORD_TOLERANCE_KM, NAME_GATE, NameVerdict, distance_km, name_match
 from .schema import DEFAULT_FIXTURES, Fixture, load
@@ -148,6 +150,125 @@ def run(
         typer.echo(f"\ninforme completo en {save}")
 
     raise typer.Exit(code=0 if report.passes_gate else 1)
+
+
+@app.command()
+def seed(
+    urls: Path = typer.Argument(
+        ..., help="Lista de URLs (una por línea) o el JSON de 'Descargar tus datos' de TikTok."
+    ),
+    out: Path = typer.Option(
+        DEFAULT_FIXTURES, "--out", "-o", help="Dónde escribir el esqueleto de fixtures."
+    ),
+    pause: float = typer.Option(
+        1.0, "--pause", help="Segundos entre vídeos, para no abusar de TikTok."
+    ),
+    limit: int = typer.Option(None, "--limit", help="Coge solo las primeras N URLs."),
+) -> None:
+    """Prepara el fichero de fixtures con la descripción de cada vídeo ya rellena.
+
+    Lo único que queda por hacer a mano es lo único que no se puede automatizar:
+    escribir en `expected` cuál es el sitio correcto. Eso se deja en blanco a
+    propósito — si lo rellenara con lo que adivina la propia cadena, estarías
+    corrigiendo su respuesta en vez de escribir la verdad, y el gate mediría al
+    extractor contra sí mismo.
+    """
+    found = _read_urls(urls)
+    if not found:
+        typer.echo(f"No he encontrado ninguna URL de TikTok en {urls}.", err=True)
+        raise typer.Exit(code=2)
+    if limit:
+        found = found[:limit]
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    written = 0
+    with out.open("w", encoding="utf-8") as handle:
+        handle.write(_SEED_HEADER)
+        for position, url in enumerate(found, start=1):
+            typer.echo(f"[{position}/{len(found)}] {url}", err=True)
+            ctx = Ctx(url)
+            info = ctx.ytdlp()
+            text = None
+            if info is not None:
+                for key in ("description", "title", "fulltitle"):
+                    if isinstance(value := info.get(key), str) and value.strip():
+                        text = value.strip()
+                        break
+            if text is None:
+                typer.echo("      sin descripción — lo dejo con text a null", err=True)
+
+            handle.write(
+                json.dumps(
+                    {
+                        "url": url,
+                        "text": text,
+                        "expected": {"name": None, "cat": None, "city": None, "country": None},
+                    },
+                    ensure_ascii=False,
+                )
+                + "\n"
+            )
+            written += 1
+            if pause and position < len(found):
+                time.sleep(pause)
+
+    typer.echo(f"\n{written} fixtures en {out}. Rellena `expected` en cada línea y luego: atlas-eval run")
+
+
+_SEED_HEADER = """// Esqueleto generado por `atlas-eval seed`.
+// Rellena `expected` en cada línea con el sitio correcto: ese es el patrón
+// contra el que se mide la cadena. Lo que no sepas, déjalo a null.
+//   cat: hotel | food | nature | shop | other
+// Borra la línea o pon "skip": true para dejar un caso fuera de la cuenta.
+"""
+
+
+def _read_urls(path: Path) -> list[str]:
+    """Saca las URLs de TikTok de una lista o del JSON de exportación."""
+    raw = path.read_text(encoding="utf-8")
+
+    if path.suffix.lower() == ".json" or raw.lstrip().startswith(("{", "[")):
+        try:
+            return _walk_for_links(json.loads(raw))
+        except json.JSONDecodeError:
+            pass  # No era JSON: se lee como lista de líneas.
+
+    found: list[str] = []
+    for line in raw.splitlines():
+        candidate = line.strip()
+        if candidate and not candidate.startswith("//") and _is_tiktok(candidate):
+            found.append(candidate)
+    return _dedupe(found)
+
+
+def _walk_for_links(node: object) -> list[str]:
+    """Busca enlaces de TikTok por todo el árbol del JSON.
+
+    El formato de la exportación cambia de un año a otro, así que en vez de
+    seguir una ruta fija se recorre entero buscando lo que parezca un enlace.
+    """
+    found: list[str] = []
+    stack: list[object] = [node]
+    while stack:
+        current = stack.pop()
+        if isinstance(current, dict):
+            stack.extend(current.values())
+        elif isinstance(current, list):
+            stack.extend(current)
+        elif isinstance(current, str) and _is_tiktok(current.strip()):
+            found.append(current.strip())
+    return _dedupe(found)
+
+
+def _is_tiktok(text: str) -> bool:
+    return text.startswith(("http://", "https://")) and "tiktok.com" in text
+
+
+def _dedupe(urls: list[str]) -> list[str]:
+    seen: dict[str, None] = {}
+    for url in urls:
+        seen.setdefault(canonicalize(url), None)
+    return list(seen)
 
 
 MARK = {"exact": "✓", "normalized": "≈", "miss": "✗", "missing": "·", "unspecified": "?"}

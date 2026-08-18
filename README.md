@@ -96,10 +96,24 @@ tocas, se caen los tests: es a propósito.
 Las 30 URLs son privadas y no se versionan (`packages/eval/fixtures/` está en
 `.gitignore`). El repo solo trae el esquema y el runner.
 
+No hace falta copiar y pegar treinta enlaces. TikTok exporta tus guardados en
+**Perfil → ☰ → Ajustes → Cuenta → Descargar tus datos**; tarda unas horas en
+estar listo. Con ese fichero:
+
 ```bash
-cp packages/eval/fixtures.example.jsonl packages/eval/fixtures/urls.jsonl
-# mete tus URLs y el JSON correcto de cada una
-atlas-eval
+atlas-eval seed user_data.json --limit 30
+```
+
+Eso escribe `packages/eval/fixtures/urls.jsonl` con cada URL y su descripción ya
+sacada de TikTok. Lee también una lista de URLs sueltas, una por línea.
+
+Queda rellenar `expected` a mano en cada línea: cuál es el sitio correcto. Eso es
+lo único que no se puede automatizar, y es a propósito — si el esqueleto viniera
+relleno con lo que adivina la propia cadena, estarías corrigiendo su respuesta en
+vez de escribir la verdad, y el gate mediría al extractor contra sí mismo.
+
+```bash
+atlas-eval run
 ```
 
 ```

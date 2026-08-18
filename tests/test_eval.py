@@ -5,6 +5,7 @@ Sin fixtures reales: los de aquí son inventados. Los tuyos no se versionan.
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -100,3 +101,64 @@ def test_gate_falla_si_el_nombre_no_llega() -> None:
     report = evaluate(fixtures, offline=True)
     assert report.name_rate == 0.0
     assert not report.passes_gate
+
+
+# ── seed: de la exportación de TikTok a un esqueleto de fixtures ────
+
+
+def test_seed_lee_una_lista_de_urls(tmp_path: Path) -> None:
+    from eval.runner import _read_urls
+
+    path = tmp_path / "urls.txt"
+    path.write_text(
+        "// un comentario\n"
+        "https://vm.tiktok.com/AAA/\n"
+        "\n"
+        "https://www.tiktok.com/@alguien/video/123\n"
+        "esto no es una url\n",
+        encoding="utf-8",
+    )
+    assert _read_urls(path) == [
+        "https://vm.tiktok.com/AAA",
+        "https://www.tiktok.com/@alguien/video/123",
+    ]
+
+
+def test_seed_encuentra_los_enlaces_en_el_json_de_exportacion(tmp_path: Path) -> None:
+    """El formato cambia de un año a otro, así que se busca por todo el árbol."""
+    from eval.runner import _read_urls
+
+    path = tmp_path / "user_data.json"
+    path.write_text(
+        json.dumps(
+            {
+                "Activity": {
+                    "Favorite Videos": {
+                        "FavoriteVideoList": [
+                            {"Date": "2026-01-01", "Link": "https://www.tiktok.com/@a/video/1"},
+                            {"Date": "2026-01-02", "Link": "https://www.tiktok.com/@b/video/2"},
+                        ]
+                    },
+                    "Otra Cosa": {"Lista": [{"url": "https://ejemplo.com/nada"}]},
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert sorted(_read_urls(path)) == [
+        "https://www.tiktok.com/@a/video/1",
+        "https://www.tiktok.com/@b/video/2",
+    ]
+
+
+def test_seed_deduplica_por_url_canonica(tmp_path: Path) -> None:
+    """El mismo vídeo compartido dos veces trae rastros distintos."""
+    from eval.runner import _read_urls
+
+    path = tmp_path / "urls.txt"
+    path.write_text(
+        "https://www.tiktok.com/@a/video/1?_r=1&_t=XXX\n"
+        "https://www.tiktok.com/@a/video/1?_r=1&_t=YYY\n",
+        encoding="utf-8",
+    )
+    assert _read_urls(path) == ["https://www.tiktok.com/@a/video/1"]
