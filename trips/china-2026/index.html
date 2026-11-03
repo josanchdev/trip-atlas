@@ -1,0 +1,554 @@
+<title>Cuaderno del Sur de China</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&display=swap">
+<style>
+/* Layout: hand-drawn atlas on top, mood board of postcards below (side by side on wide screens). Single deliberate paper theme from trip-atlas. */
+:root{
+  --paper:#FDF7F2; --paper-2:#FBF1EA; --sea:#F3E4E5; --land:#FCF6EC;
+  --ink:#4A3236; --ink-soft:#8A6B6F;
+  --rose:#C77E8A; --ribbon:#B0596B; --sage:#9CAE94; --butter:#DFBE79; --lilac:#AE9CBC;
+  --hair:rgba(74,50,54,.13); --hair-2:rgba(74,50,54,.26);
+  --serif:"Bodoni Moda", Didot, "Bodoni 72", Palatino, Georgia, serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13.5px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--paper);z-index:20}
+.app{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);height:100%;}
+@media (max-width:880px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:auto;min-height:100%}}
+
+/* ── mapa ── */
+.atlas{position:relative;background:var(--sea);border-right:1px solid var(--hair);overflow:hidden;min-height:100%;touch-action:none}
+@media (max-width:880px){.atlas{height:56vh;min-height:340px;border-right:0;border-bottom:1px solid var(--hair-2)}}
+.atlas svg{display:block;width:100%;height:100%;cursor:grab;user-select:none}
+.atlas svg.drag{cursor:grabbing}
+.brand{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));pointer-events:none;z-index:2}
+.brand h1{margin:0;font-family:var(--serif);font-style:italic;font-weight:400;font-size:25px;line-height:1;color:var(--ink)}
+.brand p{margin:4px 0 0;font-family:var(--serif);font-style:italic;font-size:11.5px;color:var(--ink-soft)}
+.zoomctl{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:12px;display:grid;gap:5px;z-index:3}
+.zoomctl button{width:34px;height:34px;border-radius:50%;border:1px solid var(--hair-2);background:rgba(253,247,242,.9);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1;cursor:pointer}
+.zoomctl button:hover{background:#fff;border-color:var(--rose)}
+.zoomctl button:focus-visible,.chip:focus-visible,.card button:focus-visible,.crumbs button:focus-visible,.region:focus-visible,.zone:focus-visible{outline:2px solid var(--ribbon);outline-offset:2px}
+.hint{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:14px;font-family:var(--serif);font-style:italic;font-size:11.5px;color:var(--ink-soft);pointer-events:none}
+
+.zonehit{cursor:pointer}
+.pin{cursor:pointer}
+
+/* ── cuaderno ── */
+.board{background:var(--paper);overflow:auto;-webkit-overflow-scrolling:touch}
+@media (max-width:880px){.board{overflow:visible}}
+.board-in{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 48px;max-width:760px}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:var(--serif);font-style:italic;font-size:11.5px;color:var(--ink-soft);margin-bottom:6px}
+.crumbs button{border:0;background:none;padding:2px 0;color:var(--ink-soft);font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--hair-2);text-underline-offset:3px}
+.crumbs span.sep{opacity:.6}
+.head h2{margin:0;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.1;text-wrap:balance}
+.head h2 small{font-size:16px;color:var(--ink-soft);margin-left:8px;font-style:normal}
+.head .lede{margin:6px 0 0;color:var(--ink-soft);max-width:60ch}
+.plan{margin:14px 0 4px;padding:12px 14px;border:1px solid var(--hair);border-radius:4px;background:var(--paper-2)}
+.plan .lbl{font-family:var(--serif);font-style:italic;font-size:11.5px;color:var(--ribbon)}
+.plan ol{margin:6px 0 0;padding-left:18px}
+.plan li{margin:2px 0}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0 10px}
+.chip{border:1px solid var(--hair-2);background:transparent;color:var(--ink);border-radius:999px;padding:4px 11px;font-family:var(--serif);font-style:italic;font-size:12.5px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tools .count{margin-left:auto;font-family:var(--serif);font-style:italic;font-size:11.5px;color:var(--ink-soft)}
+
+.regions{display:grid;gap:12px}
+.region{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:1px solid var(--hair);background:var(--land);border-radius:4px;padding:14px;cursor:pointer;color:inherit;font:inherit}
+.region:hover{border-color:var(--rose)}
+.region .stamp{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:24px;border:1px solid var(--hair-2);background:var(--paper)}
+.region h3{margin:0;font-family:var(--serif);font-weight:400;font-size:19px}
+.region h3 em{font-size:13px;color:var(--ink-soft);margin-left:6px}
+.region p{margin:2px 0 0;color:var(--ink-soft);font-size:12.5px}
+.zones{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.zone{border:1px solid var(--hair-2);background:var(--paper);border-radius:999px;padding:5px 12px;font-family:var(--serif);font-style:italic;font-size:13px;cursor:pointer;color:var(--ink)}
+.zone:hover{border-color:var(--rose)}
+.zone b{font-style:normal;font-weight:400;color:var(--ink-soft);margin-left:4px;font-size:11.5px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:6px}
+.card{background:#fff;border:1px solid var(--hair);border-radius:3px;padding:8px 8px 12px;box-shadow:0 1px 0 var(--hair);display:flex;flex-direction:column;gap:8px;min-width:0}
+.card:nth-child(3n+1){transform:rotate(-.5deg)} .card:nth-child(3n+2){transform:rotate(.4deg)}
+@media (prefers-reduced-motion:reduce){.card{transform:none!important}}
+.card.sel{border-color:var(--ribbon);box-shadow:0 0 0 2px rgba(176,89,107,.18)}
+.photo{position:relative;aspect-ratio:4/3;max-width:100%;border-radius:2px;overflow:hidden;display:grid;place-items:center;text-align:center}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .ph{display:grid;gap:4px;place-items:center;padding:10px}
+.photo .ph .em{font-size:34px;line-height:1}
+.photo .ph .zh{font-family:var(--serif);font-size:20px;color:var(--ink)}
+.photo .ph .nb{font-family:var(--serif);font-style:italic;font-size:11px;color:var(--ink-soft)}
+.badge{position:absolute;top:8px;left:8px;font-family:var(--serif);font-style:italic;font-size:11.5px;padding:2px 9px;border-radius:999px;background:rgba(253,247,242,.92);border:1px solid var(--hair-2)}
+.badge.si{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.card h4{margin:2px 2px 0;font-family:var(--serif);font-weight:400;font-size:16px;line-height:1.25;text-wrap:balance}
+.zhrow{display:flex;align-items:center;gap:6px;margin:0 2px;flex-wrap:wrap}
+.zhrow .zh{font-size:14px;color:var(--ink)}
+.mini{border:1px solid var(--hair-2);background:transparent;border-radius:999px;padding:1px 9px;font-family:var(--serif);font-style:italic;font-size:11.5px;color:var(--ink-soft);cursor:pointer;text-decoration:none}
+.mini:hover{border-color:var(--rose);color:var(--ink)}
+.card p{margin:0 2px;font-size:12.5px}
+.meta{display:grid;gap:3px;margin:0 2px;font-size:12px;color:var(--ink-soft)}
+.meta i{font-family:var(--serif);color:var(--ribbon)}
+.status{display:flex;gap:5px;margin:2px 2px 0;flex-wrap:wrap}
+.status .chip{font-size:11.5px;padding:2px 10px}
+.upl{display:inline-flex}
+.upl input{position:absolute;width:1px;height:1px;opacity:0}
+.note{margin:18px 0 0;font-family:var(--serif);font-style:italic;font-size:11.5px;color:var(--ink-soft);max-width:60ch}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:6px 14px;border-radius:999px;font-family:var(--serif);font-style:italic;font-size:12.5px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.empty{padding:16px;border:1px dashed var(--hair-2);border-radius:4px;color:var(--ink-soft);font-family:var(--serif);font-style:italic}
+</style>
+
+<div class="app">
+  <section class="atlas" id="atlas" aria-label="Mapa dibujado del viaje">
+    <div class="brand"><h1>Cuaderno del Sur</h1><p>Shenzhen · Hong Kong · Yangshuo — 22 nov – 3 dic</p></div>
+    <svg id="map" role="img" aria-label="Mapa ilustrado de Yangshuo, Shenzhen y Hong Kong con las zonas del viaje"></svg>
+    <div class="zoomctl"><button id="zin" aria-label="Acercar">+</button><button id="zout" aria-label="Alejar">−</button><button id="zfit" aria-label="Ver todo el viaje">◦</button></div>
+    <div class="hint" id="hint">toca una zona para acercarte</div>
+  </section>
+  <section class="board" id="board" aria-live="polite"><div class="board-in" id="boardIn"></div></section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+const CATS = {
+  ver:{em:'🌿',hex:'#9CAE94',label:'ver y hacer'},
+  comer:{em:'🍰',hex:'#DFBE79',label:'comer'},
+  comprar:{em:'🎀',hex:'#AE9CBC',label:'comprar'},
+  noche:{em:'🌙',hex:'#C77E8A',label:'de noche'},
+  otro:{em:'✿',hex:'#8A6B6F',label:'otro'}
+};
+const SHOT = {raw:'📷 Foto RAW con el móvil', v360:'◎ Osmo 360', both:'📷 RAW + ◎ 360'};
+
+const REGIONS = [
+  {id:'sz', name:'Shenzhen', zh:'深圳', em:'🏙️', days:'6 días', lede:'La ciudad del futuro: rascacielos, electrónica, la bahía al atardecer y pueblos antiguos a una hora.', box:[420,610,1010,915], label:[690,640]},
+  {id:'hk', name:'Hong Kong', zh:'香港', em:'⛴️', days:'1 día', lede:'Un día denso: ferry, neones, el Peak y mercados nocturnos. Lleva el pasaporte y una Octopus.', box:[600,925,880,1170], label:[745,1150]},
+  {id:'ys', name:'Yangshuo', zh:'阳朔', em:'⛰️', days:'2 días', lede:'Montañas kársticas, ríos y arrozales. Aquí está la balsa de bambú y los mejores planos del viaje.', box:[110,90,440,470], label:[300,452]}
+];
+
+const ZONES = [
+  {id:'bao', r:'sz', name:"Bao'an · OH BAY", zh:'宝安 · 欢乐港湾', c:[500,735], rad:62, when:'Media tarde y noche',
+   lede:'Frente marítimo con la librería espiral, la noria y la feria tecnológica.',
+   plan:['Librería Zhongshuge hacia las 16:00','Paseo por el frente marítimo al atardecer','Noria y cena en OH BAY con las luces encendidas','La Hi-Tech Fair va aparte: es otro día, más al norte junto al aeropuerto']},
+  {id:'nan', r:'sz', name:'Nanshan · la bahía', zh:'南山', c:[545,840], rad:64, when:'Día 1 y otra tarde',
+   lede:'La tienda de DJI, el paseo de la bahía y el skyline nocturno de Houhai.',
+   plan:['Tienda DJI en Happy Coast: comprar y configurar la 360','Parque de la Bahía de Shenzhen al atardecer','Parque del Talento de noche (primer ensayo en modo nocturno)','Otro día: OCT Loft y Sea World de Shekou']},
+  {id:'fut', r:'sz', name:'Futian · el centro', zh:'福田', c:[655,808], rad:52, when:'Tarde y noche',
+   lede:'El corazón de rascacielos: miradores, el parque con la mejor vista y callejones de comida.',
+   plan:['Mirador Free Sky del Ping An al final de la tarde','Bajar a Lianhuashan o al Civic Center para las luces','Cena en Shuiwei 1368 y copas en COCO Park']},
+  {id:'hqb', r:'sz', name:'Huaqiangbei', zh:'华强北', c:[712,748], rad:36, when:'Mañana',
+   lede:'El mercado de electrónica más grande del mundo. Mejor por la mañana, que hay menos gente.',
+   plan:['Huaqiang Electronics World y SEG Plaza','Calle peatonal de Huaqiangbei','Comer por la zona y seguir a Luohu si queda energía']},
+  {id:'luo', r:'sz', name:'Luohu · el Shenzhen de antes', zh:'罗湖', c:[790,800], rad:46, when:'Mañana o tarde',
+   lede:'Joyería de plata al por mayor, sastres y calles comerciales con más vida local.',
+   plan:['Shuibei para la plata S925 (compara varios puestos)','Luohu Commercial City si os apetece un sastre','Tarde en la calle peatonal de Dongmen']},
+  {id:'lon', r:'sz', name:'Longgang · arte y hakka', zh:'龙岗', c:[850,700], rad:46, when:'Media jornada',
+   lede:'Un pueblo de pintores y un pueblo hakka restaurado: el contrapunto tranquilo a la ciudad.',
+   plan:['Dafen por la mañana, con los talleres abiertos','Gankeng por la tarde, cerca de una hora más']},
+  {id:'est', r:'sz', name:'Costa este', zh:'大鹏 · 大梅沙', c:[945,820], rad:50, when:'Día entero',
+   lede:'Playa, montaña y una fortaleza de 600 años. Lejos del centro: dedicadle el día.',
+   plan:['Fortaleza de Dapeng por la mañana','Comer marisco en la zona','Dameisha al atardecer de vuelta']},
+  {id:'kow', r:'hk', name:'Kowloon', zh:'九龙', c:[735,965], rad:44, when:'Tarde y noche',
+   lede:'Neones, mercados y la mejor vista de la isla al otro lado del agua.',
+   plan:['Paseo de Tsim Sha Tsui y Avenida de las Estrellas','Symphony of Lights a las 20:00','Mercado nocturno de Temple Street o Mong Kok']},
+  {id:'isl', r:'hk', name:'Isla de Hong Kong', zh:'香港岛', c:[760,1065], rad:52, when:'Mañana y mediodía',
+   lede:'Tranvías, escaleras mecánicas, dim sum y el Peak.',
+   plan:['Star Ferry desde Kowloon a Central','Dim sum y escaleras de Mid-Levels','Peak Tram y Victoria Peak','Monster Building si os queda tiempo, en silencio']},
+  {id:'yul', r:'ys', name:'Río Yulong', zh:'遇龙河', c:[205,300], rad:52, when:'Un día entero',
+   lede:'La balsa de bambú, arrozales y bicis. El capítulo estrella del montaje.',
+   plan:['Balsa de bambú por la mañana (grúa, hyperlapse, fotos con tele)','Comer en el campo','Bici por los arrozales hasta Moon Hill al atardecer']},
+  {id:'xin', r:'ys', name:'Xingping y el río Li', zh:'兴坪 · 漓江', c:[340,185], rad:56, when:'Amanecer o atardecer',
+   lede:'El paisaje del billete de 20 yuanes y los miradores con más fama de la zona.',
+   plan:['Xianggong al amanecer si hay niebla','Pueblo de Xingping y mirador del billete','Subir Laozhai para el atardecer (es empinado)']},
+  {id:'pue', r:'ys', name:'Pueblo de Yangshuo', zh:'阳朔镇', c:[290,262], rad:36, when:'Noches',
+   lede:'Donde dormís: West Street, cenas y el espectáculo en el río.',
+   plan:['Cena y paseo por West Street','Impression Liu Sanjie una de las dos noches']}
+];
+
+const P = [
+  // Bao'an
+  {id:'zsg', z:'bao', cat:'ver', name:'Librería Zhongshuge', zh:'钟书阁（欢乐港湾）', city:'深圳', at:[-22,-14], why:'La escalera espiral infinita. Es una ilusión de estanterías y espejos que solo funciona desde el centro.', when:'Hacia las 16:00, entre semana', shot:'both', tip:'Foto RAW centrada y nivelada; con la 360, entra caminando y revela la espiral al pararte en el centro.'},
+  {id:'nor', z:'bao', cat:'noche', name:'Noria Bay Glory', zh:'湾区之光摩天轮', city:'深圳', at:[18,8], why:'La noria junto a la bahía. Al atardecer tiene el cielo detrás y de noche se ilumina.', when:'Atardecer o noche', shot:'both', tip:'Desde el paseo, con el tele 3x para que la noria llene el encuadre.'},
+  {id:'ohb', z:'bao', cat:'comer', name:'Paseo de OH BAY', zh:'欢乐港湾', city:'深圳', at:[0,26], why:'Frente marítimo con tiendas y restaurantes. Buen sitio para cenar los cuatro sin buscar más.', when:'Atardecer', shot:'v360', tip:'Paseo en grupo con el palo alzado: plano de "vida" para el montaje.'},
+  {id:'htf', z:'bao', cat:'ver', name:'China Hi-Tech Fair', zh:'高交会 · 深圳国际会展中心', city:'深圳', at:[-30,-44], why:'La feria tecnológica, del 26 al 28 de noviembre. Está en el recinto ferial junto al aeropuerto, no en OH BAY.', when:'26–28 nov', shot:'both', tip:'Detalles de producto con el móvil; la 360 para pasillos y ambiente.'},
+  // Nanshan
+  {id:'dji', z:'nan', cat:'comprar', name:'Tienda insignia DJI', zh:'大疆旗舰店 · 欢乐海岸', city:'深圳', at:[-14,-18], why:'Aquí compras la Osmo 360 II, el mini trípode y pruebas el palo antes de pagar.', when:'Día 1', shot:'raw', tip:'Comprueba en Amap que sigue en Happy Coast antes de ir. Pide versión internacional.'},
+  {id:'hcs', z:'nan', cat:'comer', name:'Happy Coast', zh:'欢乐海岸', city:'深圳', at:[12,-24], why:'Zona de paseo y restaurantes junto a la tienda de DJI. Buena para el primer ensayo con la cámara.', when:'Tarde', shot:'v360', tip:'Primeros clips de prueba: palo alzado, palo bajo, un giro lento.'},
+  {id:'szb', z:'nan', cat:'ver', name:'Parque de la Bahía de Shenzhen', zh:'深圳湾公园', city:'深圳', at:[-6,20], why:'Kilómetros de paseo junto al agua. Al atardecer, el sol cae sobre la bahía.', when:'Atardecer', shot:'both', tip:'Fotos RAW del cielo con EV −0,3/−0,7. Grúa ascendente de práctica.'},
+  {id:'tal', z:'nan', cat:'noche', name:'Parque del Talento', zh:'人才公园', city:'深圳', at:[26,8], why:'El skyline de Houhai iluminado y reflejado en el lago. De las mejores vistas nocturnas de la ciudad.', when:'Noche', shot:'both', tip:'360 en modo nocturno; foto RAW apoyando el móvil para el reflejo.'},
+  {id:'oct', z:'nan', cat:'ver', name:'OCT Loft', zh:'华侨城创意文化园', city:'深圳', at:[-34,-2], why:'Antiguas fábricas convertidas en galerías, cafés y tiendas de diseño.', when:'Mañana o tarde', shot:'raw', tip:'Detalles de arquitectura y grafitis con el móvil.'},
+  {id:'sea', z:'nan', cat:'comer', name:'Sea World de Shekou', zh:'蛇口海上世界 · 明华轮', city:'深圳', at:[4,44], why:'Plaza junto al mar con un viejo crucero varado y muchos restaurantes internacionales.', when:'Noche', shot:'v360', tip:'Plano de grupo cenando con el trípode en la mesa.'},
+  {id:'rbt', z:'nan', cat:'otro', name:'Robotaxi sin conductor', zh:'萝卜快跑 · 小马智行', city:'深圳', at:[34,32], why:'Coches autónomos que se piden por app. El volante girando solo es un plano estrella.', when:'Cualquier día', shot:'v360', tip:'Sentaos detrás; la 360 a la altura del reposabrazos. Mira el día antes en qué zonas operan.'},
+  // Futian
+  {id:'pin', z:'fut', cat:'ver', name:'Free Sky, Ping An Finance Centre', zh:'平安金融中心 · 云际观光层', city:'深圳', at:[-10,-16], why:'El mirador en lo alto del rascacielos más alto de la ciudad.', when:'Final de la tarde', shot:'raw', tip:'Pega el móvil al cristal y tapa los reflejos con la mano o la chaqueta.'},
+  {id:'lhs', z:'fut', cat:'ver', name:'Parque Lianhuashan', zh:'莲花山公园', city:'深圳', at:[-22,10], why:'Subida corta a la cima con la vista del CBD de Futian a tus pies.', when:'Atardecer', shot:'both', tip:'Hyperlapse corto del skyline encendiéndose.'},
+  {id:'civ', z:'fut', cat:'noche', name:'Civic Center y luces del CBD', zh:'市民中心 · 福田灯光秀', city:'深圳', at:[10,4], why:'Algunas noches los rascacielos hacen un espectáculo de luces coordinado.', when:'Noche (consulta horario)', shot:'both', tip:'Antiparpadeo a 50 Hz; graba sin moverte.'},
+  {id:'shw', z:'fut', cat:'comer', name:'Shuiwei 1368', zh:'水围1368文化街区', city:'深圳', at:[20,26], why:'Callejones de un antiguo pueblo con farolillos, puestos y restaurantes.', when:'Cena', shot:'both', tip:'Detalles de comida con el móvil; la 360 baja para el ambiente.'},
+  {id:'coc', z:'fut', cat:'noche', name:'COCO Park', zh:'福田COCO Park', city:'深圳', at:[28,-8], why:'Zona de bares y terrazas para la noche.', when:'Noche', shot:'v360', tip:'Clips cortos: brindis de los cuatro como hilo del montaje.'},
+  // Huaqiangbei
+  {id:'hqe', z:'hqb', cat:'comprar', name:'Huaqiang Electronics World', zh:'华强电子世界', city:'深圳', at:[-10,-6], why:'Plantas enteras de componentes, móviles, gadgets y accesorios.', when:'Mañana', shot:'raw', tip:'Pregunta antes de grabar puestos de cerca.'},
+  {id:'seg', z:'hqb', cat:'comprar', name:'SEG Plaza', zh:'赛格广场', city:'深圳', at:[12,4], why:'El edificio clásico del mercado: drones, cámaras y electrónica.', when:'Mañana', shot:'raw', tip:'Aquí también puedes buscar accesorios para la 360.'},
+  {id:'hqs', z:'hqb', cat:'ver', name:'Calle peatonal de Huaqiangbei', zh:'华强北步行街', city:'深圳', at:[0,18], why:'La calle principal, con pantallas y riadas de gente.', when:'Mediodía', shot:'v360', tip:'Palo alzado caminando: transmite la escala del sitio.'},
+  // Luohu
+  {id:'shb', z:'luo', cat:'comprar', name:'Mercado de joyería de Shuibei', zh:'水贝珠宝', city:'深圳', at:[-10,-14], why:'El centro de joyería al por mayor de China. Aquí está la plata S925 a buen precio.', when:'Mañana', shot:'raw', tip:'Pide el sello S925 y compara precio por gramo en varios puestos.'},
+  {id:'lcc', z:'luo', cat:'comprar', name:'Luohu Commercial City', zh:'罗湖商业城', city:'深圳', at:[14,4], why:'Edificio de tiendas y sastres junto a la frontera con Hong Kong. Hay que regatear.', when:'Tarde', shot:'raw', tip:'Está al lado del paso fronterizo de Luohu.'},
+  {id:'dmn', z:'luo', cat:'comer', name:'Calle peatonal de Dongmen', zh:'东门步行街', city:'深圳', at:[-4,22], why:'Calles comerciales con más ambiente local y comida callejera.', when:'Tarde y noche', shot:'v360', tip:'Mercado lleno de gente: clips cortos, bandolera por delante.'},
+  // Longgang
+  {id:'daf', z:'lon', cat:'ver', name:'Pueblo de pintores de Dafen', zh:'大芬油画村', city:'深圳', at:[-12,-4], why:'Callejuelas llenas de talleres donde pintan cuadros al óleo a mano.', when:'Mañana', shot:'raw', tip:'Detalles de pinceles y lienzos con el móvil.'},
+  {id:'gkg', z:'lon', cat:'ver', name:'Pueblo hakka de Gankeng', zh:'甘坑客家小镇', city:'深圳', at:[14,12], why:'Pueblo hakka restaurado con casas de piedra, puentes y faroles.', when:'Tarde', shot:'both', tip:'Mejor al caer la tarde, con los faroles encendidos.'},
+  // Costa este
+  {id:'dap', z:'est', cat:'ver', name:'Fortaleza de Dapeng', zh:'大鹏所城', city:'深圳', at:[-10,-10], why:'Ciudad amurallada de la dinastía Ming, con calles de piedra y casas antiguas.', when:'Mañana', shot:'both', tip:'Paseo por las murallas con la 360.'},
+  {id:'dms', z:'est', cat:'ver', name:'Playa de Dameisha', zh:'大梅沙', city:'深圳', at:[12,14], why:'Playa y paseo marítimo con montañas detrás.', when:'Atardecer', shot:'both', tip:'Plano bajo cerca del agua al atardecer.'},
+  // Kowloon
+  {id:'tst', z:'kow', cat:'noche', name:'Paseo de Tsim Sha Tsui', zh:'尖沙咀海滨长廊', city:'香港', at:[-8,10], why:'La vista clásica del skyline de la isla. A las 20:00, Symphony of Lights.', when:'Noche', shot:'both', tip:'Foto RAW apoyada en la barandilla; 360 en modo nocturno.'},
+  {id:'tmp', z:'kow', cat:'comer', name:'Mercado nocturno de Temple Street', zh:'庙街夜市', city:'香港', at:[-14,-14], why:'Puestos, comida callejera y adivinos. El Hong Kong de las películas.', when:'Noche', shot:'v360', tip:'Clips cortos caminando, palo no muy alto con tanta gente.'},
+  {id:'mok', z:'kow', cat:'comprar', name:'Mong Kok', zh:'旺角', city:'香港', at:[12,-22], why:'Neones, Sneakers Street y Ladies’ Market.', when:'Tarde', shot:'both', tip:'Neones con el móvil en RAW, EV −0,7 para no quemarlos.'},
+  // Isla
+  {id:'fer', z:'isl', cat:'ver', name:'Star Ferry', zh:'天星小轮', city:'香港', at:[-22,-24], why:'El ferry de toda la vida entre Kowloon y Central, con la mejor vista por casi nada.', when:'Mañana o noche', shot:'v360', tip:'Hyperlapse corto de la travesía con el palo apoyado.'},
+  {id:'pk', z:'isl', cat:'ver', name:'Victoria Peak', zh:'太平山顶 · 山顶缆车', city:'香港', at:[-10,18], why:'La vista desde arriba de toda la bahía. Se sube en el Peak Tram.', when:'Atardecer', shot:'both', tip:'Mucha cola al atardecer: id con margen.'},
+  {id:'mon', z:'isl', cat:'ver', name:'Monster Building', zh:'益昌大厦', city:'香港', at:[34,-2], why:'El edificio de viviendas apiladas de las películas. Vive gente: en silencio.', when:'Mañana', shot:'raw', tip:'Foto RAW hacia arriba con el 0,6x, simétrica.'},
+  {id:'dim', z:'isl', cat:'comer', name:'Dim sum y Mid-Levels', zh:'中环 · 半山扶梯', city:'香港', at:[6,-10], why:'Desayuno de dim sum y la escalera mecánica más larga del mundo subiendo por el barrio.', when:'Mañana', shot:'both', tip:'Detalle de las cestas de vapor con el móvil.'},
+  {id:'tra', z:'isl', cat:'otro', name:'Tranvía Ding Ding', zh:'叮叮车', city:'香港', at:[18,26], why:'Tranvía de dos pisos que cruza la isla. Siéntate arriba, delante.', when:'Cualquier hora', shot:'v360', tip:'Cámara pegada a la ventana: sensación de movimiento.'},
+  // Yulong
+  {id:'raf', z:'yul', cat:'ver', name:'Balsa de bambú por el Yulong', zh:'遇龙河竹筏', city:'阳朔', at:[-6,-14], why:'El paseo en balsa entre montañas kársticas. El plano estrella del viaje.', when:'Mañana', shot:'both', tip:'Grúa desde el agua en 8K60, hyperlapse en 8K30 con el velcro, y fotos con el tele 3x/5x.'},
+  {id:'bic', z:'yul', cat:'ver', name:'Bici por los arrozales', zh:'遇龙河骑行', city:'阳朔', at:[18,10], why:'Caminos llanos entre campos y montañas. Se alquilan bicis por todas partes.', when:'Tarde', shot:'v360', tip:'Palo corto en la mano mientras pedaleáis despacio, o un amigo graba.'},
+  {id:'moo', z:'yul', cat:'ver', name:'Moon Hill', zh:'月亮山', city:'阳朔', at:[-20,22], why:'Una montaña con un arco natural en forma de luna. Subida de unos 30 minutos.', when:'Atardecer', shot:'raw', tip:'Vista del valle desde el arco con el 0,6x.'},
+  // Xingping
+  {id:'b20', z:'xin', cat:'ver', name:'Mirador del billete de 20 yuanes', zh:'二十元人民币背景', city:'阳朔', at:[-14,10], why:'El paisaje del río Li que sale en el billete de 20 yuanes.', when:'Mañana', shot:'raw', tip:'Llévate un billete de 20 y hazle la foto delante del paisaje.'},
+  {id:'lao', z:'xin', cat:'ver', name:'Laozhai Hill', zh:'老寨山', city:'阳朔', at:[16,-14], why:'Subida empinada pero corta con una de las vistas más espectaculares del río Li.', when:'Atardecer', shot:'both', tip:'Calzado con agarre y frontal para bajar.'},
+  {id:'xgs', z:'xin', cat:'ver', name:'Xianggong Hill', zh:'相公山', city:'阳朔', at:[-26,-20], why:'El mirador clásico del amanecer, con el río serpenteando entre montañas y niebla.', when:'Amanecer', shot:'both', tip:'Hyperlapse del amanecer con el trípode.'},
+  {id:'xpt', z:'xin', cat:'comer', name:'Pueblo de Xingping', zh:'兴坪古镇', city:'阳朔', at:[8,24], why:'Pueblo antiguo a orillas del río Li, más tranquilo que Yangshuo.', when:'Mediodía', shot:'v360', tip:'Comer junto al río.'},
+  // Pueblo
+  {id:'wst', z:'pue', cat:'noche', name:'West Street', zh:'西街', city:'阳朔', at:[-8,-8], why:'La calle principal del pueblo: bares, comida y ambiente cada noche.', when:'Noche', shot:'v360', tip:'Brindis de los cuatro para el hilo del montaje.'},
+  {id:'lsj', z:'pue', cat:'noche', name:'Impression Liu Sanjie', zh:'印象·刘三姐', city:'阳朔', at:[12,10], why:'Espectáculo nocturno sobre el río con las montañas iluminadas de fondo.', when:'Noche', shot:'raw', tip:'Durante la función, mejor mirar que grabar.'}
+];
+const ZBY = Object.fromEntries(ZONES.map(z=>[z.id,z]));
+const RBY = Object.fromEntries(REGIONS.map(r=>[r.id,r]));
+P.forEach(p => { const z = ZBY[p.z]; p.x = z.c[0] + p.at[0]*z.rad/48; p.y = z.c[1] + p.at[1]*z.rad/48; });
+
+/* ── estado compartido: decisiones y fotos (db) ─────────── */
+const state = {}; // id -> {status, photo}
+let db = null, assets = null, canWrite = false;
+const LS = 'cuaderno-sur:v1';
+function lsLoad(){ try{ return JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){ return {}; } }
+function lsSave(){ try{ localStorage.setItem(LS, JSON.stringify(state)); }catch(e){} }
+Object.assign(state, lsLoad());
+
+/* ── vista ─────────────────────────────────────────────── */
+const view = {level:'all', region:null, zone:null, place:null, filter:'todo'};
+const svg = document.getElementById('map');
+const NS = 'http://www.w3.org/2000/svg';
+const el = (n,a={},parent) => { const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); if(parent) parent.append(e); return e; };
+
+/* coastline drawn by hand: a smooth curve through wobbly points */
+function smooth(pts, closed){
+  const n = pts.length; let d = `M${pts[0][0]},${pts[0][1]}`;
+  for(let i=0;i<(closed?n:n-1);i++){
+    const p0=pts[(i-1+n)%n], p1=pts[i], p2=pts[(i+1)%n], p3=pts[(i+2)%n];
+    const a=[p1[0]+(p2[0]-p0[0])/6, p1[1]+(p2[1]-p0[1])/6], b=[p2[0]-(p3[0]-p1[0])/6, p2[1]-(p3[1]-p1[1])/6];
+    d += ` C${a[0].toFixed(1)},${a[1].toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)} ${p2[0]},${p2[1]}`;
+  }
+  return d + (closed?'Z':'');
+}
+const COAST = [[-400,880],[-120,895],[60,900],[180,888],[262,902],[318,872],[350,812],[372,748],[392,700],[420,678],[446,694],[456,752],[470,800],[498,852],[532,884],[566,900],[604,884],[640,900],[662,930],[688,958],[702,998],[728,1008],[760,990],[792,962],[826,952],[866,944],[904,930],[944,902],[986,872],[1030,884],[1090,866],[1400,874],[1400,-400],[-400,-400]];
+const HKI = [[660,1040],[700,1030],[742,1036],[790,1032],[838,1046],[852,1072],[826,1094],[780,1100],[730,1096],[684,1088],[656,1066]];
+const LANTAU = [[520,1040],[566,1030],[612,1044],[630,1072],[604,1094],[556,1098],[522,1080]];
+const RIVER = [[430,60],[404,108],[370,140],[352,182],[322,214],[300,250],[284,282],[262,318],[230,350],[206,392],[188,430]];
+const YULONG = [[150,230],[172,262],[196,288],[214,318],[240,336],[268,330]];
+
+const layers = {};
+function buildMap(){
+  svg.innerHTML = '';
+  el('rect',{x:-400,y:-400,width:2200,height:2000,fill:'var(--sea)'},svg);
+  layers.base = el('g',{'class':'ns'},svg);
+  const coastD = smooth(COAST,true);
+  [[coastD],[smooth(HKI,true)],[smooth(LANTAU,true)]].forEach(([d])=>{
+    el('path',{d,fill:'var(--land)',stroke:'#C77E8A','stroke-opacity':.16,'stroke-width':9,'stroke-linejoin':'round'},layers.base);
+    el('path',{d,fill:'none',stroke:'var(--ink-soft)','stroke-width':1.1,'stroke-linejoin':'round'},layers.base);
+  });
+  // waves
+  const wv = el('g',{fill:'none',stroke:'var(--ink-soft)','stroke-opacity':.35,'stroke-width':1},layers.base);
+  [[180,980],[320,1040],[420,1150],[900,1100],[1000,980],[250,1200],[600,1180],[960,1200]].forEach(([x,y])=>{
+    el('path',{d:`M${x},${y} q8,-6 16,0 t16,0`},wv); el('path',{d:`M${x+10},${y+10} q8,-6 16,0 t16,0`},wv);
+  });
+  // Pearl River estuary label
+  el('text',{x:388,y:980,'class':'sea-l'},layers.base).textContent='delta del río de las Perlas';
+  // rivers
+  [RIVER,YULONG].forEach((r,i)=>{
+    const d = smooth(r,false);
+    el('path',{d,fill:'none',stroke:'#C77E8A','stroke-opacity':.25,'stroke-width':i?5:8,'stroke-linecap':'round'},layers.base);
+    el('path',{d,fill:'none',stroke:'var(--ink-soft)','stroke-width':.9,'stroke-dasharray':i?'':'' },layers.base);
+  });
+  // karst peaks
+  const peaks = el('g',{fill:'var(--paper-2)',stroke:'var(--ink-soft)','stroke-width':1},layers.base);
+  [[140,170],[178,150],[214,182],[252,140],[300,120],[380,140],[404,230],[372,286],[150,350],[180,390],[256,390],[330,330],[120,270],[396,360],[240,200],[430,180]].forEach(([x,y],i)=>{
+    const h = 22 + (i*7)%16, w = 13 + (i*5)%7;
+    el('path',{d:`M${x-w},${y} C${x-w*.7},${y-h*.6} ${x-w*.45},${y-h} ${x},${y-h} C${x+w*.45},${y-h} ${x+w*.7},${y-h*.6} ${x+w},${y}`},peaks);
+  });
+  // a few hills inland near Shenzhen
+  [[880,640],[930,700],[980,760],[820,620]].forEach(([x,y])=>el('path',{d:`M${x-16},${y} Q${x},${y-20} ${x+16},${y}`},peaks));
+  // skyline glyphs
+  const sk = layers.sky = el('g',{fill:'none',stroke:'var(--ink-soft)','stroke-width':1,'stroke-opacity':.7},layers.base);
+  [[630,780],[648,772],[664,784],[580,812],[596,804]].forEach(([x,y],i)=>el('rect',{x,y:y-(18+i*4),width:7,height:18+i*4},sk));
+  // border SZ–HK
+  el('path',{d:smooth([[600,922],[650,930],[700,928],[760,936],[820,930],[880,926],[930,912]],false),fill:'none',stroke:'var(--ink-soft)','stroke-width':1,'stroke-dasharray':'2 5','stroke-opacity':.8},layers.base);
+  // route to Yangshuo
+  layers.route = el('path',{d:'M560,700 C470,560 420,470 300,300',fill:'none',stroke:'var(--ribbon)','stroke-width':1.6,'stroke-dasharray':'1 6','stroke-linecap':'round'},layers.base);
+  layers.routeL = el('text',{x:432,y:520,'class':'route-l'},layers.base); layers.routeL.textContent='tren · unas 3 h';
+  // compass
+  const cp = el('g',{transform:'translate(1010,180)'},layers.base);
+  el('circle',{r:22,fill:'var(--paper)',stroke:'var(--hair-2)'},cp);
+  el('path',{d:'M0,-18 L5,0 L0,18 L-5,0Z',fill:'var(--rose)',stroke:'var(--ink-soft)','stroke-width':.8},cp);
+  el('text',{y:-27,'class':'cmp'},cp).textContent='N';
+
+  // zones
+  layers.zones = el('g',{'class':'ns'},svg);
+  ZONES.forEach(z=>{
+    const g = el('g',{'class':'zonehit','data-zone':z.id},layers.zones);
+    const pts = []; for(let a=0;a<12;a++){ const r = z.rad*(0.86 + 0.14*Math.sin(a*2.1 + z.c[0]*0.03)); pts.push([+(z.c[0]+r*Math.cos(a/12*Math.PI*2)).toFixed(1), +(z.c[1]+r*0.82*Math.sin(a/12*Math.PI*2)).toFixed(1)]); }
+    z.blob = el('path',{d:smooth(pts,true),fill:'#C77E8A','fill-opacity':.07,stroke:'var(--ribbon)','stroke-opacity':.45,'stroke-width':1,'stroke-dasharray':'3 4'},g);
+    z.label = el('text',{x:z.c[0],y:z.c[1]-z.rad*0.82-6,'class':'zone-l'},g); z.label.textContent = z.name.split(' · ')[0];
+    g.addEventListener('click',()=>{ if(!moved) goZone(z.id); });
+  });
+  // region labels
+  layers.regions = el('g',{},svg);
+  REGIONS.forEach(r=>{
+    const g = el('g',{'class':'zonehit','data-region':r.id},layers.regions);
+    r.t1 = el('text',{x:r.label[0],y:r.label[1],'class':'reg-l'},g); r.t1.textContent = r.name;
+    r.t2 = el('text',{x:r.label[0],y:r.label[1]+18,'class':'reg-s'},g); r.t2.textContent = r.zh+' · '+r.days;
+    g.addEventListener('click',()=>{ if(!moved) goRegion(r.id); });
+  });
+  // pins
+  layers.pins = el('g',{},svg);
+  P.forEach(p=>{
+    const g = el('g',{'class':'pin','data-place':p.id,role:'button','aria-label':p.name},layers.pins);
+    const hex = CATS[p.cat].hex;
+    el('path',{d:'M-6,10 L-9,30 L-4,26 L-1,31 L0,12Z',fill:'var(--ribbon)'},g);
+    el('path',{d:'M6,10 L9,30 L4,26 L1,31 L0,12Z',fill:'var(--ribbon)','fill-opacity':.85},g);
+    p.ring = el('circle',{r:15.5,fill:hex,stroke:'#fff','stroke-width':2.2},g);
+    el('circle',{r:11.5,fill:'none',stroke:'rgba(255,255,255,.55)','stroke-width':1},g);
+    const t = el('text',{y:5,'class':'pin-em'},g); t.textContent = CATS[p.cat].em;
+    p.tag = el('text',{y:-22,'class':'pin-l'},g); p.tag.textContent = p.name;
+    p.g = g;
+    g.addEventListener('click',e=>{ e.stopPropagation(); if(!moved) goPlace(p.id); });
+  });
+  const st = el('style',{},svg);
+  st.textContent = `
+    .sea-l,.route-l,.zone-l,.reg-s,.pin-l,.cmp{font-family:var(--serif);font-style:italic;fill:var(--ink-soft);text-anchor:middle}
+    .sea-l{font-size:13px;opacity:.8} .route-l{font-size:12px;fill:var(--ribbon)} .cmp{font-size:11px}
+    .reg-l{font-family:var(--serif);font-style:italic;font-size:30px;fill:var(--ink);text-anchor:middle}
+    .reg-s{font-size:13px}
+    .zone-l{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3px}
+    .pin-em{font-size:14px;text-anchor:middle}
+    .pin-l{font-size:11.5px;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3.5px}
+    .zonehit:hover path{fill-opacity:.14}
+    .ns path,.ns rect,.ns circle{vector-effect:non-scaling-stroke}
+  `;
+}
+
+/* ── cámara: viewBox con pan, rueda y pellizco ──────────── */
+const ALL = [60,60,1060,1180];
+const vb = {x:0,y:0,w:1000,h:1000};
+let W=1,H=1;
+function measure(){ const r = svg.getBoundingClientRect(); W = Math.max(1,r.width); H = Math.max(1,r.height); }
+function fit(box,pad=0.12){
+  measure();
+  let [x0,y0,x1,y1] = box; let w = x1-x0, h = y1-y0;
+  w *= 1+pad*2; h *= 1+pad*2;
+  const cx=(x0+x1)/2, cy=(y0+y1)/2, ar = H/W;
+  if(h/w > ar) w = h/ar; else h = w*ar;
+  return {x:cx-w/2,y:cy-h/2,w,h};
+}
+function apply(){
+  svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  const s = vb.w/W; // map units per px
+  const deep = view.level!=='all';
+  const showPins = s < 1.05, showTags = s < 0.55, showZones = deep || s < 1.0, showRegions = !deep || s > 1.6;
+  P.forEach(p=>{
+    p.g.setAttribute('transform',`translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) scale(${s.toFixed(3)})`);
+    p.tag.style.display = showTags ? '' : 'none';
+    p.g.style.display = showPins ? '' : 'none';
+  });
+  ZONES.forEach(z=>{ z.label.style.display = showZones ? '' : 'none'; z.label.style.fontSize = (12*s)+'px'; z.label.style.strokeWidth=(3*s)+'px'; z.label.setAttribute('y', z.c[1]-z.rad*0.82-6*s); });
+  REGIONS.forEach(r=>{ r.t1.style.display = r.t2.style.display = showRegions?'':'none'; r.t1.style.fontSize=(Math.min(26*s,52))+'px'; r.t2.style.fontSize=(Math.min(12*s,24))+'px'; r.t2.setAttribute('y', r.label[1] + Math.min(18*s,32)); });
+  layers.routeL.style.fontSize = (12*s)+'px';
+  layers.sky.style.display = s < 0.6 ? 'none' : '';
+  document.getElementById('hint').textContent = !showPins ? 'toca una región o una zona' : showTags ? 'toca un sello para ver la postal' : 'toca una zona o un sello';
+}
+let anim = null;
+function animateTo(t,ms=560){
+  cancelAnimationFrame(anim);
+  const f = {...vb}, t0 = performance.now();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ Object.assign(vb,t); apply(); return; }
+  const step = now => { const u=Math.min(1,(now-t0)/ms), e=1-Math.pow(1-u,3);
+    vb.x=f.x+(t.x-f.x)*e; vb.y=f.y+(t.y-f.y)*e; vb.w=f.w+(t.w-f.w)*e; vb.h=f.h+(t.h-f.h)*e; apply();
+    if(u<1) anim=requestAnimationFrame(step); };
+  anim = requestAnimationFrame(step);
+}
+function zoomAt(k, px, py){
+  const nw = Math.max(70, Math.min(1500, vb.w*k)); k = nw/vb.w;
+  const mxp = vb.x + px/W*vb.w, myp = vb.y + py/H*vb.h;
+  vb.x = mxp - (mxp-vb.x)*k; vb.y = myp - (myp-vb.y)*k; vb.w = nw; vb.h = vb.w*H/W; apply();
+}
+const ptrs = new Map(); let moved = false, start = null, pinchD = 0;
+svg.addEventListener('pointerdown',e=>{
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1){ moved=false; start={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y}; pinchD=0; }
+  cancelAnimationFrame(anim);
+});
+addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1 && start){
+    const dx=e.clientX-start.x, dy=e.clientY-start.y;
+    if(Math.hypot(dx,dy)>6){ moved=true; svg.classList.add('drag'); }
+    if(moved){ vb.x = start.vx - dx/W*vb.w; vb.y = start.vy - dy/H*vb.h; apply(); }
+  } else if(ptrs.size===2){
+    moved = true;
+    const r = svg.getBoundingClientRect();
+    const [a,b] = [...ptrs.values()];
+    const d1 = Math.hypot(a.x-b.x,a.y-b.y)||1;
+    if(pinchD) zoomAt(pinchD/d1, (a.x+b.x)/2 - r.left, (a.y+b.y)/2 - r.top);
+    pinchD = d1;
+  }
+});
+const endPtr = e=>{ if(!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); pinchD=0;
+  if(ptrs.size===0){ start=null; svg.classList.remove('drag'); setTimeout(()=>{moved=false;},0); }
+  else { const [p]=[...ptrs.values()]; start={x:p.x,y:p.y,vx:vb.x,vy:vb.y}; } };
+addEventListener('pointerup',endPtr); addEventListener('pointercancel',endPtr);
+svg.addEventListener('wheel',e=>{ e.preventDefault(); const r=svg.getBoundingClientRect(); zoomAt(Math.pow(1.0018,e.deltaY), e.clientX-r.left, e.clientY-r.top); },{passive:false});
+document.getElementById('zin').onclick = ()=>{ measure(); zoomAt(1/1.7, W/2, H/2); };
+document.getElementById('zout').onclick = ()=>{ measure(); zoomAt(1.7, W/2, H/2); };
+document.getElementById('zfit').onclick = ()=> goAll();
+addEventListener('resize',()=>{ const cx=vb.x+vb.w/2, cy=vb.y+vb.h/2; measure(); vb.h=vb.w*H/W; vb.x=cx-vb.w/2; vb.y=cy-vb.h/2; apply(); });
+
+/* ── navegación ───────────────────────────────────────── */
+function zoneBox(z){ return [z.c[0]-z.rad*1.25, z.c[1]-z.rad*1.25, z.c[0]+z.rad*1.25, z.c[1]+z.rad*1.25]; }
+function goAll(){ Object.assign(view,{level:'all',region:null,zone:null,place:null}); animateTo(fit(ALL,0)); render(); }
+function goRegion(id){ Object.assign(view,{level:'region',region:id,zone:null,place:null}); animateTo(fit(RBY[id].box,0.06)); render(); }
+function goZone(id){ const z=ZBY[id]; Object.assign(view,{level:'zone',region:z.r,zone:id,place:null}); animateTo(fit(zoneBox(z),0.04)); render(); }
+function goPlace(id){
+  const p = P.find(q=>q.id===id), z = ZBY[p.z];
+  const same = view.zone===z.id;
+  Object.assign(view,{level:'zone',region:z.r,zone:z.id,place:id});
+  if(!same) animateTo(fit(zoneBox(z),0.04));
+  render();
+  requestAnimationFrame(()=>{ const c=document.getElementById('c-'+id); if(c){ c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'}); } });
+}
+
+/* ── cuaderno (panel) ─────────────────────────────────── */
+const box = document.getElementById('boardIn');
+const esc = s => String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const statusOf = id => (state[id]&&state[id].status) || '';
+const STATUS = {si:'Vamos', quiza:'Quizá', no:'Mejor no'};
+function crumbs(){
+  const parts = [`<button data-go="all">Todo el viaje</button>`];
+  if(view.region) parts.push(`<span class="sep">›</span><button data-go="r:${view.region}">${esc(RBY[view.region].name)}</button>`);
+  if(view.zone) parts.push(`<span class="sep">›</span><span>${esc(ZBY[view.zone].name)}</span>`);
+  return `<nav class="crumbs" aria-label="Dónde estás">${parts.join('')}</nav>`;
+}
+function countFor(zid){ const ps=P.filter(p=>p.z===zid); const yes=ps.filter(p=>statusOf(p.id)==='si').length; return yes?`${yes}/${ps.length}`:`${ps.length}`; }
+function render(){
+  measure(); apply();
+  if(view.level==='all'){
+    const yes = P.filter(p=>statusOf(p.id)==='si').length;
+    box.innerHTML = `<div class="head"><h2>El viaje, por zonas</h2><p class="lede">Elige una región y luego una zona. Cada zona es un plan de media jornada o un día con varias cosas cerca, para que nadie vaya hasta allí por un solo sitio.</p></div>
+      <div class="tools"><span class="count">${P.length} sitios · ${yes} decididos</span></div>
+      <div class="regions">${REGIONS.map(r=>`
+        <div>
+          <button class="region" data-go="r:${r.id}"><span class="stamp" aria-hidden="true">${r.em}</span><span><h3>${esc(r.name)}<em>${r.zh} · ${r.days}</em></h3><p>${esc(r.lede)}</p></span></button>
+          <div class="zones">${ZONES.filter(z=>z.r===r.id).map(z=>`<button class="zone" data-go="z:${z.id}">${esc(z.name)}<b>${countFor(z.id)}</b></button>`).join('')}</div>
+        </div>`).join('')}</div>
+      <p class="note">Las coordenadas del mapa son orientativas: es un dibujo para decidir, no para llegar. Para ir, copia el nombre en chino y pégalo en Amap o DiDi. Horarios y precios, compruébalos el mismo día.</p>`;
+  } else if(view.level==='region'){
+    const r = RBY[view.region];
+    box.innerHTML = `${crumbs()}<div class="head"><h2>${esc(r.name)}<small>${r.zh}</small></h2><p class="lede">${esc(r.lede)}</p></div>
+      <div class="regions" style="margin-top:14px">${ZONES.filter(z=>z.r===r.id).map(z=>`
+        <button class="region" data-go="z:${z.id}"><span class="stamp" aria-hidden="true">${CATS[P.find(p=>p.z===z.id).cat].em}</span><span><h3>${esc(z.name)}<em>${esc(z.zh)}</em></h3><p>${esc(z.lede)} <i style="font-family:var(--serif)">${esc(z.when)}</i> · ${countFor(z.id)} sitios</p></span></button>`).join('')}</div>`;
+  } else {
+    const z = ZBY[view.zone];
+    let ps = P.filter(p=>p.z===z.id);
+    if(view.filter==='si') ps = ps.filter(p=>statusOf(p.id)==='si');
+    box.innerHTML = `${crumbs()}<div class="head"><h2>${esc(z.name)}<small>${esc(z.zh)}</small></h2><p class="lede">${esc(z.lede)}</p></div>
+      <div class="plan"><div class="lbl">Plan sugerido · ${esc(z.when)}</div><ol>${z.plan.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
+      <div class="tools" role="group" aria-label="Filtrar"><button class="chip" data-filter="todo" aria-pressed="${view.filter==='todo'}">Todo</button><button class="chip" data-filter="si" aria-pressed="${view.filter==='si'}">Solo los que vamos</button><span class="count">${P.filter(p=>p.z===z.id&&statusOf(p.id)==='si').length} decididos</span></div>
+      <div class="grid">${ps.length? ps.map(card).join('') : `<div class="empty">Todavía no habéis marcado nada aquí con “Vamos”.</div>`}</div>`;
+  }
+  hilite();
+}
+function card(p){
+  const c = CATS[p.cat], st = statusOf(p.id), ph = state[p.id] && state[p.id].photo;
+  const amap = 'https://uri.amap.com/search?keyword='+encodeURIComponent(p.zh.replace(/[（）·]/g,' ').replace(/\s+/g,' ').trim())+'&city='+encodeURIComponent(p.city);
+  const photo = ph ? `<img src="/_blob/${esc(ph)}" alt="${esc(p.name)}" loading="lazy" onerror="this.remove()">`
+    : `<div class="ph"><span class="em" aria-hidden="true">${c.em}</span><span class="zh">${esc(p.zh)}</span><span class="nb">${esc(c.label)}</span></div>`;
+  const editable = canWrite || !db;
+  return `<article class="card${view.place===p.id?' sel':''}" id="c-${p.id}">
+    <div class="photo" style="background:${c.hex}26">${photo}${st?`<span class="badge ${st}">${STATUS[st]}</span>`:''}</div>
+    <h4>${esc(p.name)}</h4>
+    <div class="zhrow"><span class="zh">${esc(p.zh)}</span><button class="mini" data-copy="${esc(p.zh)}">copiar</button><a class="mini" href="${amap}" target="_blank" rel="noopener">Amap</a></div>
+    <p>${esc(p.why)}</p>
+    <div class="meta"><span><i>cuándo</i> · ${esc(p.when)}</span><span><i>qué grabar</i> · ${SHOT[p.shot]}</span><span><i>truco</i> · ${esc(p.tip)}</span></div>
+    ${editable?`<div class="status" role="group" aria-label="Decisión">${Object.entries(STATUS).map(([k,l])=>`<button class="chip" data-status="${k}" data-id="${p.id}" aria-pressed="${st===k}">${l}</button>`).join('')}
+      ${assets?`<label class="chip upl">${ph?'cambiar foto':'añadir foto'}<input type="file" accept="image/*" data-photo="${p.id}"></label>`:''}</div>`:''}
+  </article>`;
+}
+function hilite(){
+  P.forEach(p=>{
+    const st = statusOf(p.id);
+    p.ring.setAttribute('stroke', view.place===p.id ? 'var(--ribbon)' : '#fff');
+    p.ring.setAttribute('stroke-width', view.place===p.id ? 3.4 : 2.2);
+    p.g.style.opacity = st==='no' ? .45 : 1;
+  });
+  ZONES.forEach(z=>z.blob.setAttribute('fill-opacity', view.zone===z.id ? .16 : .07));
+}
+box.addEventListener('click',async e=>{
+  const g = e.target.closest('[data-go]');
+  if(g){ const v=g.dataset.go; if(v==='all') goAll(); else if(v.startsWith('r:')) goRegion(v.slice(2)); else goZone(v.slice(2)); return; }
+  const f = e.target.closest('[data-filter]'); if(f){ view.filter=f.dataset.filter; render(); return; }
+  const c = e.target.closest('[data-copy]');
+  if(c){ const txt=c.dataset.copy; try{ await navigator.clipboard.writeText(txt); toast('Copiado: pégalo en Amap o DiDi'); }catch(err){ const r=document.createRange(); r.selectNodeContents(c.previousElementSibling); const s=getSelection(); s.removeAllRanges(); s.addRange(r); toast('Seleccionado: cópialo'); } return; }
+  const s = e.target.closest('[data-status]');
+  if(s){ const id=s.dataset.id, k=s.dataset.status; const next = statusOf(id)===k ? '' : k; await setPlace(id,{status:next}); render(); return; }
+});
+box.addEventListener('change',async e=>{
+  const inp = e.target.closest('[data-photo]'); if(!inp || !inp.files[0] || !assets) return;
+  const id = inp.dataset.photo; toast('Subiendo foto…');
+  try{ const res = await assets.upload(inp.files[0]); await setPlace(id,{photo:res.id}); toast('Foto guardada'); render(); }
+  catch(err){ toast(err && err.code==='too_large' ? 'La foto pesa demasiado (máx. 20 MB)' : err && err.code==='unsupported_type' ? 'Formato no admitido: usa JPG o PNG' : 'No se pudo subir la foto'); }
+});
+let tt; function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2200); }
+
+async function setPlace(id, patch){
+  const prev = state[id] ? {...state[id]} : {};
+  state[id] = {...prev, ...patch};
+  lsSave();
+  if(db && canWrite){
+    try{ await db.doc('places/'+id).set(state[id]); }
+    catch(err){ state[id]=prev; lsSave(); canWrite=false; toast('No tienes permiso para cambiar el plan'); }
+  }
+}
+
+/* ── arranque ─────────────────────────────────────────── */
+buildMap();
+measure(); Object.assign(vb, fit(ALL,0)); apply(); render();
+
+(async()=>{
+  try{
+    const C = window.claude; if(!C || !C.use) return;
+    const [d, u, a] = await Promise.all([C.use('db'), C.use('user'), C.use('assets')]);
+    db = d; assets = a;
+    if(u){ const w = await u.can('data.write'); canWrite = w===null ? await u.canEdit() || !!d : !!w; }
+    if(!db){ render(); return; }
+    const timer = setTimeout(()=>toast('El plan compartido aún no carga'),10000);
+    db.collection('places').onSnapshot(snap=>{
+      if(!snap.metadata.fromCache) clearTimeout(timer);
+      snap.docs.forEach(doc=>{ if(doc.exists) state[doc.id] = {...doc.data()}; });
+      lsSave(); render();
+    }, ()=>{ clearTimeout(timer); });
+    render();
+  }catch(e){}
+})();
+})();
+</script>
