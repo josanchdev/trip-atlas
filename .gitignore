@@ -14,3 +14,7 @@ build/
 service-account*.json
 packages/eval/fixtures/
 .DS_Store
+
+# trip photos stay local (private)
+trips/*/photos/
+trips/*/dist/
